@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Sayang</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* --- CSS UTAMA --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #1560BD; /* Denim Blue */
+            font-family: 'Poppins', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; 
+            position: relative; 
+        }
+
+        /* --- EFEK BINTANG MELAYANG --- */
+        #stars-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; 
+            z-index: 0; 
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background-color: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+            animation: floatUp infinite linear, twinkle infinite ease-in-out;
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(100vh); }
+            to { transform: translateY(-10vh); }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Container Kartu */
+        .card {
+            background-color: #fcfcfc;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            width: 95%;
+            max-width: 500px;
+            max-height: 90vh; 
+            overflow-y: auto; 
+            position: relative;
+            z-index: 1; 
+            animation: popUp 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .card::-webkit-scrollbar { display: none; }
+
+        @keyframes popUp {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .main-title {
+            font-family: 'Pacifico', cursive;
+            color: #c0392b;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            color: #555;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        /* Tombol Yes/No */
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            position: relative;
+            min-height: 50px;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            border: 2px solid #c0392b;
+            font-family: 'Poppins', sans-serif;
+            text-transform: uppercase;
+        }
+
+        .btn-yes {
+            background: #c0392b;
+            color: white;
+            box-shadow: 0 4px 15px rgba(192, 57, 43, 0.4);
+        }
+        
+        .btn-yes:hover { transform: scale(1.1); background: #a93226; }
+
+        .btn-no {
+            background: white;
+            color: #c0392b;
+            position: relative;
+        }
+
+        /* --- HALAMAN 2, 3, 4, 5, 6 --- */
+        #page2, #page3, #page4, #page5, #page6 {
+            display: none;
+            animation: fadeIn 0.8s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Grid Menu Halaman 2 */
+        .grid-menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .menu-item {
+            border: 2px solid #c0392b;
+            border-radius: 15px;
+            padding: 10px;
+            aspect-ratio: 1/1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fff;
+        }
+
+        .menu-item:hover {
+            background-color: #ffe6e6;
+            transform: scale(1.05);
+        }
+
+        .menu-icon { 
+            max-width: 90%; 
+            max-height: 90%; 
+            object-fit: contain; 
+        }
+
+        /* --- HALAMAN 3 (GALERI FOTO) --- */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 10px;
+            align-items: start; 
+        }
+
+        .polaroid {
+            background: white;
+            padding: 5px;
+            padding-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        
+        .polaroid img { 
+            width: 100%; 
+            height: auto; 
+            display: block; 
+        }
+        
+        .polaroid:nth-child(odd) { transform: rotate(-3deg); }
+        .polaroid:nth-child(even) { transform: rotate(3deg); }
+        .polaroid:hover { transform: scale(1.1) rotate(0deg) !important; z-index: 10; }
+
+        /* --- HALAMAN 4 (BUNGA) --- */
+        .flower-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            margin-top: 20px;
+            padding: 10px 0; /* Memberi sedikit ruang untuk bubble */
+        }
+        
+        .center-flower {
+            max-width: 280px; 
+            width: 100%;
+            height: auto;
+            margin: 40px 0; 
+            border-radius: 12px; 
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.15)); 
+            animation: float 3s ease-in-out infinite;
+            position: relative;
+            z-index: 2; 
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .quote-bubble {
+            background: #fff0f0;
+            border: 1px solid #c0392b;
+            color: #c0392b;
+            padding: 8px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+            max-width: 120px;
+            text-align: center;
+            position: absolute; 
+            z-index: 3; 
+        }
+        
+        /* Mengatur posisi tepat di 4 Pojok */
+        .q-top-left { top: 0; left: -10px; transform: rotate(-5deg); }
+        .q-top-right { top: 0; right: -10px; transform: rotate(5deg); }
+        .q-bottom-left { bottom: 0; left: -10px; transform: rotate(3deg); }
+        .q-bottom-right { bottom: 0; right: -10px; transform: rotate(-3deg); }
+
+        /* --- HALAMAN 5 (VIDEO PLAYER) --- */
+        .video-wrapper {
+            margin-top: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        video {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border: 4px solid #fff;
+            outline: 2px solid #c0392b;
+        }
+        
+        /* --- HALAMAN 6 (SURAT CINTA) --- */
+        .paper-content {
+            background-color: #fffde7; 
+            padding: 20px;
+            border-radius: 5px;
+            text-align: left;
+            margin-top: 10px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+            border-left: 5px solid #c0392b;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: #333;
+            max-height: 400px;
+            overflow-y: auto; 
+        }
+        
+        .paper-content p {
+            margin-bottom: 15px;
+        }
+
+        .signature {
+            font-family: 'Pacifico', cursive;
+            text-align: right;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            color: #c0392b;
+        }
+
+        /* Tombol Kembali Global */
+        .back-btn {
+            margin-bottom: 10px;
+            text-align: left;
+            cursor: pointer;
+            color: #c0392b;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            padding: 5px;
+        }
+        .back-btn:hover { text-decoration: underline; }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="musik.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="stars-container"></div>
+
+    <div class="card">
+        
+        <div id="page1">
+            <h1 class="main-title">Happy Birthday<br>Sayang!</h1>
+            <p class="subtitle">Do you want to see your gift?</p>
+            <div class="button-group">
+                <button class="btn btn-yes" onclick="terimaKado()">YES PLEASE</button>
+                <button class="btn btn-no" id="btnNo" onmouseover="pindahTombol()" onclick="pindahTombol()">NO THANKS</button>
+            </div>
+        </div>
+
+        <div id="page2">
+            <h1 class="main-title" style="font-size: 1.8rem;">These are for you!</h1>
+            <p class="subtitle">I hope you like it, I love you!</p>
+
+            <div class="grid-menu">
+                <div class="menu-item" onclick="bukaHalaman('page3')">
+                    <img src="poto.jpeg" alt="foto" class="menu-icon">
+                </div>
+                <div class="menu-item" onclick="bukaHalaman('page4')">
+                    <img src="bungga.jpeg" alt="bungga" class="menu-icon">
+                </div>
+                <div class="menu-item" onclick="bukaHalaman('page5')">
+                    <img src="hati.jpeg" alt="hati" class="menu-icon">
+                </div>
+                <div class="menu-item" onclick="bukaHalaman('page6')">
+                    <img src="surat.jpeg" alt="surat" class="menu-icon">
+                </div>
+            </div>
+        </div>
+
+        <div id="page3">
+            <div class="back-btn" onclick="kembaliKeMenu()">&#8592; Back to Menu</div>
+            <h2 class="main-title" style="font-size: 1.5rem;">Our Memories</h2>
+            <div class="gallery-grid">
+                <div class="polaroid"><img src="foto_1.jpeg" alt="Foto 1"></div>
+                <div class="polaroid"><img src="foto_2.jpeg" alt="Foto 2"></div>
+                <div class="polaroid"><img src="foto_3.jpeg" alt="Foto 3"></div>
+                <div class="polaroid"><img src="foto_4.jpeg" alt="Foto 4"></div>
+                <div class="polaroid"><img src="foto_5.jpeg" alt="Foto 5"></div>
+                <div class="polaroid"><img src="foto_6.jpeg" alt="Foto 6"></div>
+                <div class="polaroid"><img src="foto_7.jpeg" alt="Foto 7"></div>
+                <div class="polaroid"><img src="foto_8.jpeg" alt="Foto 8"></div>
+                <div class="polaroid"><img src="foto_9.jpeg" alt="Foto 9"></div>
+                <div class="polaroid"><img src="foto_10.jpeg" alt="Foto 10"></div>
+                <div class="polaroid"><img src="foto_11.jpeg" alt="Foto 11"></div>
+                <div class="polaroid"><img src="foto_12.jpeg" alt="Foto 12"></div>
+                <div class="polaroid"><img src="foto_13.jpeg" alt="Foto 13"></div>
+                <div class="polaroid"><img src="foto_14.jpeg" alt="Foto 14"></div>
+                <div class="polaroid"><img src="foto_15.jpeg" alt="Foto 15"></div>
+                <div class="polaroid"><img src="foto_16.jpeg" alt="Foto 16"></div>
+                <div class="polaroid"><img src="foto_17.jpeg" alt="Foto 17"></div>
+                <div class="polaroid"><img src="foto_18.jpeg" alt="Foto 18"></div>
+                <div class="polaroid"><img src="foto_19.jpeg" alt="Foto 19"></div>
+                <div class="polaroid"><img src="foto_20.jpeg" alt="Foto 20"></div>
+            </div>
+        </div>
+
+        <div id="page4">
+            <div class="back-btn" onclick="kembaliKeMenu()">&#8592; Back to Menu</div>
+            
+            <h2 class="main-title" style="font-size: 1.8rem; margin-bottom: 5px;">Febriby Olivia</h2>
+            <h3 class="subtitle" style="font-size: 1.1rem; color: #c0392b; font-weight: 600;">These are such wonderful shots of you</h3>
+            
+            <div class="flower-layout">
+                <div class="quote-bubble q-top-left">your beautiful picture 🌸</div>
+                <div class="quote-bubble q-top-right">you're literally my favorite notification✨</div>
+                
+                <img src="love.jpeg" alt="Bunga" class="center-flower">
+                
+                <div class="quote-bubble q-bottom-left">happy birthday sayang ❤️</div>
+                <div class="quote-bubble q-bottom-right">always you, now and forever 💌</div>
+            </div>
+            
+            <p class="subtitle" style="margin-top: 20px;">You are very beautiful beby .</p>
+        </div>
+        <div id="page5">
+            <div class="back-btn" onclick="kembaliKeMenu()">&#8592; Back to Menu</div>
+            <h2 class="main-title" style="font-size: 1.5rem;">A Special Video</h2>
+            <p class="subtitle">Watch this, I made it for you ❤️</p>
+            <div class="video-wrapper">
+                <video id="myVideo" controls>
+                    <source src="video.mp4" type="video/mp4">
+                    Browser kamu tidak support video ini.
+                </video>
+            </div>
+        </div>
+
+        <div id="page6">
+            <div class="back-btn" onclick="kembaliKeMenu()">&#8592; Back to Menu</div>
+            <h2 class="main-title" style="font-size: 1.5rem;">A Letter for You</h2>
+            
+            <div class="paper-content">
+                <p><strong>Happy Birthday Sayang,</strong></p>
+                <p>Wahh tidak terasa yaa sekarang sudah bertambah umur saja lagi dan sudah memasuki "Entering your 20s era!"</p>
+                <p>Di hari spesial ini, doa aku tidak pernah berubah: semoga kamu sehat sehat selalu, dimurahkan rezekinya, dan segala urusan sayang dilancarkan oleh Tuhan. dan Untuk mimpi-mimpi sayang yang mungkin tahun lalu belum sempat terwujud, aku sangat berharap di tahun ini semuanya bisa tercapai satu per satu yaa, Cantik.</p>
+                <p>Kita sudah melewati banyak hal, mulai dari susah dan senang pun sudah kita lalui bersama-sama. I’m so proud of how far we’ve come.</p>
+                <p>Aku berharap ke depannya kita bisa lebih kuat lagi dalam menghadapi badai atau pasang surutnya kehidupan. I want to grow better with you, side by side.</p>
+                <p>Semoga banyak hal baik dan kebahagiaan yang sudah menunggu kita di depan sana, dan kita bisa merasakannya selalu bersama-sama.</p>
+                <p>Thank you for being my person and my constant home. I love you so much, sayang! 💕</p>
+                
+                <div class="signature">
+                    With love,<br>
+                    [boyfriend]
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- JAVASCRIPT ---
+
+        // Fungsi untuk membuat efek bintang secara otomatis
+        function buatBintang() {
+            const container = document.getElementById('stars-container');
+            const jumlahBintang = 150; 
+
+            for (let i = 0; i < jumlahBintang; i++) {
+                let bintang = document.createElement('div');
+                bintang.className = 'star';
+                
+                let ukuran = Math.random() * 3 + 1;
+                let posX = Math.random() * 100;
+                let durasiMelayang = Math.random() * 10 + 8;
+                let durasiKedip = Math.random() * 3 + 1.5;
+                let delay = Math.random() * 5;
+
+                bintang.style.width = ukuran + 'px';
+                bintang.style.height = ukuran + 'px';
+                bintang.style.left = posX + '%';
+                bintang.style.bottom = '-10px'; 
+                bintang.style.animationDuration = `${durasiMelayang}s, ${durasiKedip}s`;
+                bintang.style.animationDelay = `${delay}s, ${delay}s`;
+
+                container.appendChild(bintang);
+            }
+        }
+
+        window.onload = function() {
+            buatBintang();
+        };
+
+        function pindahTombol() {
+            var btnNo = document.getElementById('btnNo');
+            var x = Math.random() * 200 - 100;
+            var y = Math.random() * 200 - 100;
+            btnNo.style.transform = `translate(${x}px, ${y}px)`;
+        }
+
+        function terimaKado() {
+            // Memulai musik saat tombol "YES PLEASE" ditekan
+            var music = document.getElementById('bgMusic');
+            music.play().catch(function(error) {
+                console.log("Browser mencegah pemutaran musik otomatis", error);
+            });
+
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+            setTimeout(function() {
+                document.getElementById('page1').style.display = 'none';
+                document.getElementById('page2').style.display = 'block';
+            }, 1000);
+        }
+
+        function bukaHalaman(idHalaman) {
+            document.getElementById('page1').style.display = 'none';
+            document.getElementById('page2').style.display = 'none';
+            document.getElementById('page3').style.display = 'none';
+            document.getElementById('page4').style.display = 'none';
+            document.getElementById('page5').style.display = 'none';
+            document.getElementById('page6').style.display = 'none'; 
+            
+            document.getElementById(idHalaman).style.display = 'block';
+
+            // --- LOGIKA MENGATUR MUSIK ---
+            var music = document.getElementById('bgMusic');
+            
+            if (idHalaman === 'page5') {
+                // Jika membuka halaman 5 (Video), matikan musik
+                music.pause();
+            } else if (idHalaman !== 'page1') {
+                // Jika membuka halaman lain (selain hal 1 dan 5), putar kembali musiknya
+                music.play().catch(function(e) {
+                    console.log("Belum waktunya memutar", e);
+                });
+            }
+        }
+
+        function kembaliKeMenu() {
+            var videoPlayer = document.getElementById('myVideo');
+            if (videoPlayer) {
+                // Hentikan video saat kembali ke menu
+                videoPlayer.pause();
+                videoPlayer.currentTime = 0;
+            }
+            // Ini akan otomatis memanggil bukaHalaman('page2') yang juga akan menyalakan musik kembali
+            bukaHalaman('page2');
+        }
+    </script>
+
+</body>
+</html>
